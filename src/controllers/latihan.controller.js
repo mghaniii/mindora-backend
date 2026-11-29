@@ -11,6 +11,7 @@ const toQuizConfigDTO = (exercise) => ({
     title: exercise.formula_title,
     expression: exercise.formula_expression,
   },
+  adaptive: exercise.adaptive || null,
   questions: exercise.questions.map((question) => ({
     id: question.id,
     difficulty: question.difficulty,
@@ -51,7 +52,7 @@ const toQuizResultDTO = ({ attempt, answers }) => {
 
 export const getLatihanQuiz = async (req, res, next) => {
   try {
-    const exercise = await getExerciseQuiz(req.params.itemId);
+    const exercise = await getExerciseQuiz(req.params.itemId, req.user.id);
     if (!exercise) throw httpError(404, 'Latihan tidak ditemukan atau belum tersedia.');
     return res.status(200).json({ success: true, data: toQuizConfigDTO(exercise) });
   } catch (error) {
@@ -70,6 +71,7 @@ export const submitLatihanQuiz = async (req, res, next) => {
       userId: req.user.id,
       exerciseId: req.params.itemId,
       submissionId,
+      assignmentId: body.assignmentId,
       answers: body.answers,
       timeSpentSeconds,
     });

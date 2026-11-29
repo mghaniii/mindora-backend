@@ -1,5 +1,10 @@
 import pool from '../config/database.js';
 import { httpError, isDuplicateKeyError, normalizeAnswers } from '../utils/activityValidation.js';
+import {
+  getDailyQuizAssignmentById,
+  getOrCreateDailyQuizAssignment,
+  loadDailyQuizQuestions,
+} from './daily-quiz.model.js';
 
 const asJson = (value) => {
   if (value === null || value === undefined) return null;
@@ -64,9 +69,10 @@ const loadResult = async (connection, attempt) => {
   };
 };
 
-export const getExerciseQuiz = async (exerciseId) => {
+export const getExerciseQuiz = async (exerciseId, userId = null) => {
   const [exercises] = await pool.query(
-    `SELECT id, title, phase, duration_minutes, xp_reward, formula_title, formula_expression
+    `SELECT id, exercise_type, topic_slug, title, phase, duration_minutes, xp_reward,
+            formula_title, formula_expression
      FROM exercises
      WHERE id = ? AND is_active = 1
      LIMIT 1`,
@@ -74,6 +80,37 @@ export const getExerciseQuiz = async (exerciseId) => {
   );
   const exercise = exercises[0];
   if (!exercise) return null;
+
+  if (exercise.exercise_type === 'kuis_harian') {
+    if (!userId) throw httpError(401, 'Sesi tidak valid. Silakan login kembali.');
+    const assignment = await getOrCreateDailyQuizAssignment({
+      userId,
+      exerciseId,
+      topicSlug: exercise.topic_slug,
+    });
+    const questions = await loadDailyQuizQuestions(assignment.questionIds);
+    if (questions.length !== assignment.questionIds.length) {
+      throw httpError(409, 'Set soal kuis harian tidak lengkap. Silakan muat ulang.');
+    }
+
+    return {
+      ...exercise,
+      title: `Kuis Harian: ${assignment.topic_label}`,
+      questions: questions.map((question) => ({
+        ...question,
+        options: asJson(question.options),
+        visual: asJson(question.visual),
+      })),
+      adaptive: {
+        assignmentId: Number(assignment.id),
+        quizDate: assignment.quiz_date,
+        topicSlug: assignment.topic_slug,
+        topicLabel: assignment.topic_label,
+        difficultyMix: assignment.difficultyMix,
+        selectionReason: assignment.selection_reason,
+      },
+    };
+  }
 
   const [questions] = await pool.query(
     `SELECT id, difficulty, points, text, options, visual
@@ -98,6 +135,7 @@ export const submitExercise = async ({
   userId,
   exerciseId,
   submissionId,
+  assignmentId = null,
   answers,
   timeSpentSeconds,
 }) => {
@@ -117,7 +155,7 @@ export const submitExercise = async ({
     }
 
     const [exercises] = await connection.query(
-      `SELECT id, duration_minutes, xp_reward
+      `SELECT id, exercise_type, topic_slug, duration_minutes, xp_reward
        FROM exercises
        WHERE id = ? AND is_active = 1
        LIMIT 1`,
@@ -126,20 +164,55 @@ export const submitExercise = async ({
     const exercise = exercises[0];
     if (!exercise) throw httpError(404, 'Latihan tidak ditemukan atau belum tersedia.');
 
-    const [questions] = await connection.query(
-      `SELECT id, question_no, points, text, options, correct_option
-       FROM quiz_questions
-       WHERE exercise_id = ?
-       ORDER BY question_no ASC`,
-      [exerciseId]
-    );
+    let questions;
+    if (exercise.exercise_type === 'kuis_harian') {
+      if (!Number.isSafeInteger(assignmentId) || assignmentId <= 0) {
+        throw httpError(400, 'assignmentId kuis harian tidak valid.');
+      }
+      const assignment = await getDailyQuizAssignmentById({
+        assignmentId,
+        userId,
+        exerciseId,
+      }, connection);
+      if (!assignment) {
+        throw httpError(404, 'Assignment kuis harian tidak ditemukan. Muat ulang kuis.');
+      }
+      questions = await loadDailyQuizQuestions(assignment.questionIds, connection);
+      if (questions.length !== assignment.questionIds.length) {
+        throw httpError(409, 'Set soal kuis harian tidak lengkap. Silakan muat ulang.');
+      }
+      questions = questions.map((question, index) => ({
+        ...question,
+        question_no: index + 1,
+      }));
+    } else {
+      const [rows] = await connection.query(
+        `SELECT id, question_no, points, text, options, correct_option
+         FROM quiz_questions
+         WHERE exercise_id = ?
+         ORDER BY question_no ASC`,
+        [exerciseId]
+      );
+      questions = rows;
+    }
     if (questions.length === 0) throw httpError(404, 'Soal latihan belum tersedia.');
 
     const normalizedQuestions = questions.map((question) => ({
       ...question,
       options: asJson(question.options),
     }));
-    const normalizedAnswers = normalizeAnswers(answers, normalizedQuestions);
+    const suppliedAnswers = normalizeAnswers(answers, normalizedQuestions);
+    const answersByQuestionId = new Map(
+      suppliedAnswers.map((answer) => [answer.questionId, answer])
+    );
+    const normalizedAnswers = normalizedQuestions.map((question) => (
+      answersByQuestionId.get(question.id) || {
+        questionId: question.id,
+        question,
+        selectedOption: null,
+        isDoubtful: false,
+      }
+    ));
     const totalQuestions = normalizedQuestions.length;
     const totalPoints = normalizedQuestions.reduce((sum, question) => sum + Number(question.points), 0);
     const answeredCount = normalizedAnswers.filter((answer) => answer.selectedOption !== null).length;

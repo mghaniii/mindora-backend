@@ -225,6 +225,28 @@ CREATE TABLE user_quiz_answers (
     FOREIGN KEY (question_id) REFERENCES quiz_questions (id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Tabel daily_quiz_assignments: set soal adaptif yang stabil per hari
+CREATE TABLE daily_quiz_assignments (
+  id               INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  user_id          INT UNSIGNED NOT NULL,
+  quiz_date        DATE NOT NULL,
+  exercise_id      VARCHAR(40) NOT NULL,
+  topic_slug       VARCHAR(40) NOT NULL,
+  topic_label      VARCHAR(80) NOT NULL,
+  question_ids     JSON NOT NULL,
+  difficulty_mix   JSON NOT NULL,
+  selection_reason VARCHAR(180) NULL,
+  created_at       DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at       DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_dqa_user_date_exercise (user_id, quiz_date, exercise_id),
+  KEY idx_dqa_quiz_date (quiz_date),
+  CONSTRAINT fk_dqa_user
+    FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
+  CONSTRAINT fk_dqa_exercise
+    FOREIGN KEY (exercise_id) REFERENCES exercises (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- ============================================================
 --  DOMAIN 4: TES DIAGNOSTIK
 -- ============================================================
@@ -347,11 +369,11 @@ FROM diagnostic_history dh;
 SET FOREIGN_KEY_CHECKS = 1;
 
 -- ============================================================
---  RINGKASAN: 11 TABEL + 1 VIEW
+--  RINGKASAN: 12 TABEL + 1 VIEW
 --  levels, users, materials, user_material_progress, exercises,
 --  quiz_questions, user_quiz_attempts, user_quiz_answers,
---  diagnostic_questions, diagnostic_history, user_diagnostic_answers,
---  v_user_activities (VIEW)
+--  daily_quiz_assignments, diagnostic_questions, diagnostic_history,
+--  user_diagnostic_answers, v_user_activities (VIEW)
 --
 --  Langkah berikutnya (file terpisah):
 --    seed.sql -> data demo (users, materi, soal, attempts)
