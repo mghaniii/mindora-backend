@@ -5,8 +5,10 @@ import {
   getMaterialRecommendationRows,
   getLeaderboardRows,
 } from '../models/dashboard.model.js';
+import { getUserLevelProgress } from '../models/level.model.js';
 import {
   toDashboardSummaryDTO,
+  toLevelDTO,
   toContinueLearningDTO,
   toMaterialRecommendationDTO,
   toLeaderboardDTO,
@@ -23,6 +25,17 @@ export const getDashboardSummary = async (req, res, next) => {
     if (!row) return invalidSession(res);
 
     return res.status(200).json({ success: true, data: toDashboardSummaryDTO(row) });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getDashboardLevel = async (req, res, next) => {
+  try {
+    if (!(await dashboardUserExists(req.user.id))) return invalidSession(res);
+
+    const row = await getUserLevelProgress(req.user.id);
+    return res.status(200).json({ success: true, data: toLevelDTO(row) });
   } catch (error) {
     next(error);
   }

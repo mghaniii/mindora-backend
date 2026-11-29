@@ -1,17 +1,6 @@
 import pool from '../config/database.js';
 import { httpError } from '../utils/activityValidation.js';
-
-const getUserLevel = async (database, userId) => {
-  const [xpRows] = await database.query(
-    `SELECT COALESCE(SUM(xp_earned), 0) AS total_xp
-     FROM user_quiz_attempts
-     WHERE user_id = ? AND status = 'completed'`,
-    [userId]
-  );
-  const [levels] = await database.query('SELECT level, min_xp FROM levels ORDER BY min_xp DESC');
-  const totalXp = Number(xpRows[0]?.total_xp ?? 0);
-  return levels.find((level) => totalXp >= Number(level.min_xp))?.level ?? 1;
-};
+import { getUserLevelProgress } from './level.model.js';
 
 const getProgressStatus = (material, progress) => {
   if (!progress) return 'ready';
@@ -73,7 +62,7 @@ export const getMaterialsWithProgress = async (userId) => {
     [userId]
   );
   const progressByMaterial = new Map(progressRows.map((progress) => [progress.material_id, progress]));
-  const userLevel = await getUserLevel(pool, userId);
+  const userLevel = (await getUserLevelProgress(userId, pool)).level;
   const resolveStatus = createStatusResolver(materials, progressByMaterial, userLevel);
 
   return materials.map((material) => {
@@ -144,7 +133,7 @@ export const updateMaterialProgress = async ({
       [userId]
     );
     const progressByMaterial = new Map(progressRows.map((progress) => [progress.material_id, progress]));
-    const userLevel = await getUserLevel(connection, userId);
+    const userLevel = (await getUserLevelProgress(userId, connection)).level;
     const resolveStatus = createStatusResolver(materials, progressByMaterial, userLevel);
     const lockStatus = resolveStatus(material);
     if (lockStatus === 'locked_prerequisite' || lockStatus === 'locked_level') {
