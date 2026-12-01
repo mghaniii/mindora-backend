@@ -63,6 +63,10 @@ CREATE TABLE users (
   password           VARCHAR(255) NOT NULL,          -- hash bcrypt
   kelas              VARCHAR(40) NULL DEFAULT 'Kelas 2 SMA',  -- sementara opsional: frontend belum punya field kelas
   avatar             VARCHAR(255) NULL,              -- URL foto profil (Header)
+  bio                TEXT NULL,
+  reminder_enabled   TINYINT(1) NOT NULL DEFAULT 0,
+  reminder_time      VARCHAR(5) NOT NULL DEFAULT '16:00',
+  token_version      INT UNSIGNED NOT NULL DEFAULT 0,
   streak_days        SMALLINT UNSIGNED NOT NULL DEFAULT 0,   -- streak belajar berurutan
   last_activity_date DATE NULL,                      -- tanggal aktivitas terakhir (perhitungan streak)
   daily_goal_target  TINYINT UNSIGNED NOT NULL DEFAULT 8,    -- target soal harian (LatihanDailyStats)
@@ -71,6 +75,20 @@ CREATE TABLE users (
   updated_at         DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   UNIQUE KEY uk_users_email (email)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE password_resets (
+  id         BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  user_id    INT UNSIGNED NOT NULL,
+  token_hash CHAR(64) NOT NULL,
+  expires_at DATETIME NOT NULL,
+  used_at    DATETIME NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_password_resets_token (token_hash),
+  KEY idx_password_resets_user (user_id, created_at),
+  CONSTRAINT fk_password_resets_user
+    FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ============================================================

@@ -30,34 +30,58 @@ const toReadiness = (score) => {
   return 'Perlu Pendampingan';
 };
 
-const toTopicInsight = (row) => ({
-  label: row?.topic_label || 'Belum ada data',
-  percent: toPercentage(row?.percent),
-});
+const formatDomainLabel = (value) => {
+  const label = String(value || '').trim().toLowerCase();
+  return label ? label.charAt(0).toUpperCase() + label.slice(1) : 'Domain tidak diketahui';
+};
 
-export const toDiagnosticSummaryDTO = (row, topicRows = []) => {
+const toTopicInsight = (row) => row ? ({
+  id: row.category,
+  label: formatDomainLabel(row.category),
+  percent: toPercentage(row.percent),
+  correctCount: Number(row.correct_count) || 0,
+  answeredCount: Number(row.answered_count) || 0,
+  totalQuestions: Number(row.total_questions) || 0,
+}) : null;
+
+export const toDiagnosticSummaryDTO = (row, diagnosticDomainRows = []) => {
   if (!row) return null;
 
-  const sortedTopics = [...topicRows].sort((a, b) => Number(b.percent) - Number(a.percent));
-  const strength = toTopicInsight(sortedTopics[0]);
-  const weakness = toTopicInsight(sortedTopics.at(-1));
+  const domains = diagnosticDomainRows
+    .map(toTopicInsight)
+    .filter(Boolean)
+    .sort((a, b) => b.percent - a.percent || a.label.localeCompare(b.label));
+  const strength = domains.find((domain) => domain.percent >= 80) || null;
+  const weakness = [...domains].reverse().find((domain) => domain.percent < 80) || null;
+  const score = toPercentage(row.score);
+  const readiness = toReadiness(score);
   const completedAt = toDate(row.created_at);
 
   return {
-    score: toPercentage(row.score),
+    score,
     maxScore: 100,
-    readiness: toReadiness(toPercentage(row.score)),
+    readiness,
     phase: 'Fase F',
-    levelTitle: row.status_level,
+    levelTitle: readiness,
+    totalQuestions: Number(row.total_questions) || 0,
+    answeredCount: Number(row.answered_count) || 0,
+    correctCount: Number(row.correct_count) || 0,
+    timeSpentSeconds: Number(row.total_time_spent_seconds) || 0,
     lastCompletedAt: completedAt ? dateFormatter.format(completedAt) : 'Belum diketahui',
     strength,
     weakness,
-    recommendation: {
-      label: weakness.label,
-      note: sortedTopics.length > 0
-        ? `Fokus pada ${weakness.label}`
-        : 'Selesaikan latihan untuk mendapatkan rekomendasi.',
-    },
+    domains,
+    recommendation: weakness
+      ? {
+          label: weakness.label,
+          note: `Fokus pada ${weakness.label}: ${weakness.correctCount}/${weakness.totalQuestions} jawaban benar.`,
+        }
+      : {
+          label: domains.length > 0 ? 'Pertahankan capaian' : 'Lengkapi diagnostik',
+          note: domains.length > 0
+            ? 'Semua domain mencapai minimal 80%. Lanjutkan latihan untuk mempertahankan capaian.'
+            : 'Jawaban per domain belum tersedia. Ulangi diagnostik untuk mendapatkan rekomendasi.',
+        },
   };
 };
 
@@ -82,8 +106,8 @@ export const toTopicMasteryDTO = (rows) => {
     semester: 'Semester Genap',
     items,
     calibratedNote: attemptCount > 0
-      ? `Data terkalibrasi otomatis melalui ${attemptCount} latihan adaptif.`
-      : 'Belum ada latihan adaptif yang selesai.',
+      ? `Dihitung dari ${attemptCount} latihan/kuis selesai berdasarkan total jawaban benar.`
+      : 'Belum ada latihan/kuis yang selesai.',
   };
 };
 
