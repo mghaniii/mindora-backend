@@ -34,6 +34,9 @@ DROP TABLE IF EXISTS quiz_questions;
 DROP TABLE IF EXISTS exercises;
 DROP TABLE IF EXISTS user_material_progress;
 DROP TABLE IF EXISTS materials;
+DROP TABLE IF EXISTS password_reset_tokens;
+DROP TABLE IF EXISTS password_resets;
+DROP TABLE IF EXISTS user_oauth_identities;
 DROP TABLE IF EXISTS users;
 DROP TABLE IF EXISTS levels;
 
@@ -60,7 +63,7 @@ CREATE TABLE users (
   id                 INT UNSIGNED NOT NULL AUTO_INCREMENT,
   name               VARCHAR(80) NOT NULL,
   email              VARCHAR(160) NOT NULL,
-  password           VARCHAR(255) NOT NULL,          -- hash bcrypt
+  password           VARCHAR(255) NULL,              -- hash bcrypt (NULL untuk user OAuth-only)
   kelas              VARCHAR(40) NULL DEFAULT 'Kelas 2 SMA',  -- sementara opsional: frontend belum punya field kelas
   avatar             VARCHAR(255) NULL,              -- URL foto profil (Header)
   bio                TEXT NULL,
@@ -77,17 +80,26 @@ CREATE TABLE users (
   UNIQUE KEY uk_users_email (email)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE password_resets (
-  id         BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+CREATE TABLE user_oauth_identities (
+  provider   VARCHAR(32) NOT NULL,
+  subject    VARCHAR(255) COLLATE utf8mb4_bin NOT NULL,
   user_id    INT UNSIGNED NOT NULL,
-  token_hash CHAR(64) NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (provider, subject),
+  UNIQUE KEY uk_uoi_user_provider (user_id, provider),
+  CONSTRAINT fk_uoi_user
+    FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE password_reset_tokens (
+  user_id    INT UNSIGNED NOT NULL,
+  token_hash CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   expires_at DATETIME NOT NULL,
   used_at    DATETIME NULL,
-  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (id),
-  UNIQUE KEY uk_password_resets_token (token_hash),
-  KEY idx_password_resets_user (user_id, created_at),
-  CONSTRAINT fk_password_resets_user
+  PRIMARY KEY (user_id),
+  UNIQUE KEY uk_prt_token_hash (token_hash),
+  CONSTRAINT fk_prt_user
     FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 

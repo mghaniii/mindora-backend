@@ -10,4 +10,6 @@ export const toUserDTO = (user) => ({
   reminderEnabled: Boolean(user.reminder_enabled),
   reminderTime: user.reminder_time || '16:00',
   hasCompletedDiagnostic: Boolean(user.has_completed_diagnostic),
+  hasPassword: Boolean(user.has_password),
+  isGoogleLinked: Boolean(user.is_google_linked),
 });

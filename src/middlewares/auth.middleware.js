@@ -18,11 +18,12 @@ export const verifyToken = async (req, res, next) => {
 
   try {
     const userId = Number(payload.id);
-    if (!Number.isSafeInteger(userId) || userId <= 0 || !Number.isSafeInteger(payload.tokenVersion)) {
+    const tokenVersion = payload.tv ?? payload.tokenVersion;
+    if (!Number.isSafeInteger(userId) || userId <= 0 || !Number.isSafeInteger(tokenVersion)) {
       return res.status(401).json({ success: false, message: 'Sesi tidak valid. Silakan login kembali.' });
     }
     const user = await findUserById(userId);
-    if (!user || Number(user.token_version) !== payload.tokenVersion) {
+    if (!user || Number(user.token_version) !== tokenVersion) {
       return res.status(401).json({ success: false, message: 'Sesi tidak valid. Silakan login kembali.' });
     }
     req.user = { id: userId };
