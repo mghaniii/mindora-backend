@@ -19,15 +19,15 @@ export const findUserById = async (id) => {
 // kelas sengaja dihilangkan dari INSERT saat tidak dikirim, supaya
 // DEFAULT 'Kelas 2 SMA' di database yang dipakai (INSERT eksplisit NULL
 // akan menyimpan NULL, bukan default).
-export const createUser = async ({ name, email, passwordHash, kelas }) => {
+export const createUser = async ({ name, email, passwordHash, kelas, database = pool }) => {
   if (kelas === undefined || kelas === null || kelas === '') {
-    const [result] = await pool.query(
+    const [result] = await database.query(
       'INSERT INTO users (name, email, password, created_at) VALUES (?, ?, ?, NOW())',
       [name, email, passwordHash],
     );
     return result.insertId;
   }
-  const [result] = await pool.query(
+  const [result] = await database.query(
     'INSERT INTO users (name, email, password, kelas, created_at) VALUES (?, ?, ?, ?, NOW())',
     [name, email, passwordHash, kelas],
   );
