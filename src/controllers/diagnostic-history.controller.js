@@ -1,6 +1,7 @@
 import {
   DIAGNOSTIC_ACTIVITY_PAGE_SIZE,
   getDiagnosticActivityRows,
+  getLatestDiagnosticDomainRows,
   getLatestDiagnosticRow,
   getTopicMasteryRows,
 } from '../models/diagnostic-history.model.js';
@@ -41,14 +42,14 @@ const parseCategory = (value) => {
 
 export const getDiagnosticSummary = async (req, res, next) => {
   try {
-    const [latestDiagnostic, topicRows] = await Promise.all([
+    const [latestDiagnostic, diagnosticDomainRows] = await Promise.all([
       getLatestDiagnosticRow(req.user.id),
-      getTopicMasteryRows(req.user.id),
+      getLatestDiagnosticDomainRows(req.user.id),
     ]);
 
     return res.status(200).json({
       success: true,
-      data: toDiagnosticSummaryDTO(latestDiagnostic, topicRows),
+      data: toDiagnosticSummaryDTO(latestDiagnostic, diagnosticDomainRows),
     });
   } catch (error) {
     next(error);

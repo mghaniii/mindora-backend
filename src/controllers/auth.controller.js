@@ -1,6 +1,14 @@
 import bcrypt from 'bcrypt';
 import { createHash, randomBytes } from 'node:crypto';
-import { findUserByEmail, findUserById, createUser } from '../models/user.model.js';
+import pool from '../config/database.js';
+import {
+  bumpTokenVersion,
+  createUser,
+  findUserByEmail,
+  findUserByEmailWithPassword,
+  findUserById,
+  updateUserPassword,
+} from '../models/user.model.js';
 import {
   createGoogleUserWithIdentity,
   createOAuthIdentity,
@@ -10,16 +18,18 @@ import {
 import {
   assertPasswordResetStorageAvailable,
   consumePasswordResetToken,
+  deletePasswordResetTokensForUser,
   isValidPasswordResetToken,
   storePasswordResetToken,
 } from '../models/password-reset.model.js';
 import { createPasswordResetMailer } from '../services/email.service.js';
+import { verifyGoogleAuthorizationCode } from '../services/googleOAuth.service.js';
 import { signToken } from '../utils/jwtHelper.js';
 import { toUserDTO } from '../utils/userDto.js';
-import { verifyGoogleAuthorizationCode } from '../services/googleOAuth.service.js';
+import { httpError, isDuplicateKeyError } from '../utils/activityValidation.js';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const normalizeEmail = (email) => String(email || '').trim().toLowerCase();
+const DUMMY_PASSWORD_HASH = '$2b$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy';
 const GOOGLE_PROVIDER = 'google';
 const RESET_TOKEN_PATTERN = /^[a-f0-9]{64}$/;
 const RESET_TOKEN_INVALID = {
@@ -28,9 +38,18 @@ const RESET_TOKEN_INVALID = {
   message: 'Tautan reset tidak valid, kedaluwarsa, atau sudah digunakan. Minta tautan baru.',
 };
 
-function isDuplicateEntry(error) {
-  return error?.code === 'ER_DUP_ENTRY';
-}
+const normalizeEmail = (email) => String(email || '').trim().toLowerCase();
+
+const validatePassword = (password, message = 'Password harus berisi 8-72 byte.') => {
+  if (typeof password !== 'string' || password.length < 8 || Buffer.byteLength(password, 'utf8') > 72) {
+    throw httpError(400, message);
+  }
+};
+
+const issueSession = (user) => ({
+  token: signToken({ id: Number(user.id), tv: Number(user.token_version) }),
+  user: toUserDTO(user),
+});
 
 function googleEmailConflict(res) {
   return res.status(409).json({
@@ -50,8 +69,7 @@ function googleLoginSuccess(res, user, message = 'Login Google berhasil!') {
   return res.status(200).json({
     success: true,
     message,
-    token: signToken({ id: user.id }),
-    user: toUserDTO(user),
+    ...issueSession(user),
   });
 }
 
@@ -59,17 +77,20 @@ export const register = async (req, res, next) => {
   try {
     const name = String(req.body?.name || '').trim().replace(/\s+/g, ' ');
     const email = normalizeEmail(req.body?.email);
-    const password = String(req.body?.password || '');
+    const password = typeof req.body?.password === 'string' ? req.body.password : '';
+    const rawKelas = req.body?.kelas;
+    const kelas = rawKelas === undefined || rawKelas === null ? '' : String(rawKelas).trim();
 
-    if (!name) {
-      return res.status(400).json({ success: false, field: 'name', message: 'Nama lengkap wajib diisi.' });
+    if (!name || name.length > 80) {
+      return res.status(400).json({ success: false, field: 'name', message: 'Nama harus berisi 1-80 karakter.' });
     }
-    if (!EMAIL_PATTERN.test(email)) {
+    if (!EMAIL_PATTERN.test(email) || email.length > 160) {
       return res.status(400).json({ success: false, field: 'email', message: 'Format email tidak valid.' });
     }
-    if (password.length < 8) {
-      return res.status(400).json({ success: false, field: 'password', message: 'Password minimal 8 karakter.' });
+    if (kelas.length > 40) {
+      return res.status(400).json({ success: false, field: 'kelas', message: 'Kelas maksimal 40 karakter.' });
     }
+    validatePassword(password);
 
     const existing = await findUserByEmail(email);
     if (existing) {
@@ -77,17 +98,22 @@ export const register = async (req, res, next) => {
     }
 
     const passwordHash = await bcrypt.hash(password, 10);
-    const userId = await createUser({ name, email, passwordHash });
+    const userId = await createUser({
+      name,
+      email,
+      passwordHash,
+      kelas: kelas || undefined,
+    });
     const user = await findUserById(userId);
-    const token = signToken({ id: userId });
-
     return res.status(201).json({
       success: true,
       message: 'Registrasi berhasil!',
-      token,
-      user: toUserDTO(user),
+      ...issueSession(user),
     });
   } catch (error) {
+    if (isDuplicateKeyError(error)) {
+      return res.status(409).json({ success: false, field: 'email', message: 'Email ini sudah terdaftar. Silakan masuk.' });
+    }
     next(error);
   }
 };
@@ -101,19 +127,17 @@ export const login = async (req, res, next) => {
       return res.status(400).json({ success: false, message: 'Email dan password wajib diisi.' });
     }
 
-    const user = await findUserByEmail(email);
-    const isMatch = user?.password ? await bcrypt.compare(password, user.password) : false;
-    // Pesan sengaja sama untuk email tidak ada & password salah.
-    if (!user || !isMatch) {
+    const user = await findUserByEmailWithPassword(email);
+    const isMatch = await bcrypt.compare(password, user?.password || DUMMY_PASSWORD_HASH);
+    // Pesan sengaja sama untuk email tidak ada, user OAuth-only, & password salah.
+    if (!user || !user.password || !isMatch) {
       return res.status(401).json({ success: false, message: 'Email atau password salah.' });
     }
 
-    const token = signToken({ id: user.id });
     return res.status(200).json({
       success: true,
       message: 'Login berhasil!',
-      token,
-      user: toUserDTO(user),
+      ...issueSession(user),
     });
   } catch (error) {
     next(error);
@@ -143,7 +167,7 @@ export const loginWithGoogle = async (req, res, next) => {
     try {
       userId = await createGoogleUserWithIdentity(googleProfile);
     } catch (error) {
-      if (!isDuplicateEntry(error)) throw error;
+      if (!isDuplicateKeyError(error)) throw error;
 
       const concurrentIdentity = await findOAuthIdentity(GOOGLE_PROVIDER, googleProfile.subject);
       if (concurrentIdentity) {
@@ -185,7 +209,7 @@ export const linkGoogleAccount = async (req, res, next) => {
       return res.status(200).json({
         success: true,
         message: 'Akun Google sudah terhubung.',
-        user: toUserDTO(user),
+        ...issueSession(user),
       });
     }
 
@@ -208,13 +232,14 @@ export const linkGoogleAccount = async (req, res, next) => {
       subject: googleProfile.subject,
     });
 
+    const updatedUser = await findUserById(user.id);
     return res.status(200).json({
       success: true,
       message: 'Akun Google berhasil dihubungkan.',
-      user: toUserDTO(user),
+      ...issueSession(updatedUser),
     });
   } catch (error) {
-    if (isDuplicateEntry(error)) {
+    if (isDuplicateKeyError(error)) {
       try {
         const identity = await findOAuthIdentity(GOOGLE_PROVIDER, googleSubject);
         if (identity && Number(identity.user_id) === Number(req.user.id)) {
@@ -223,7 +248,7 @@ export const linkGoogleAccount = async (req, res, next) => {
             return res.status(200).json({
               success: true,
               message: 'Akun Google sudah terhubung.',
-              user: toUserDTO(user),
+              ...issueSession(user),
             });
           }
         }
@@ -233,6 +258,120 @@ export const linkGoogleAccount = async (req, res, next) => {
       return googleIdentityConflict(res);
     }
     next(error);
+  }
+};
+
+export const logout = async (req, res, next) => {
+  try {
+    await bumpTokenVersion(req.user.id);
+    return res.status(200).json({
+      success: true,
+      message: 'Logout berhasil.',
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const me = async (req, res, next) => {
+  try {
+    const user = await findUserById(req.user.id);
+    if (!user) {
+      return res.status(401).json({ success: false, message: 'Sesi tidak valid. Silakan login kembali.' });
+    }
+    return res.status(200).json({ success: true, user: toUserDTO(user) });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const createPassword = async (req, res, next) => {
+  const connection = await pool.getConnection();
+  let transactionStarted = false;
+  try {
+    const password = typeof req.body?.password === 'string' ? req.body.password : '';
+    const confirmPassword = req.body?.confirmPassword;
+
+    validatePassword(password);
+    if (confirmPassword !== undefined && confirmPassword !== password) {
+      throw httpError(400, 'Konfirmasi password tidak cocok.');
+    }
+
+    await connection.beginTransaction();
+    transactionStarted = true;
+    const [rows] = await connection.query(
+      'SELECT id, password FROM users WHERE id = ? LIMIT 1 FOR UPDATE',
+      [req.user.id],
+    );
+    const user = rows[0];
+    if (!user) throw httpError(401, 'Sesi tidak valid. Silakan login kembali.');
+    if (user.password !== null) {
+      throw httpError(400, 'Akun sudah memiliki password. Gunakan fitur ubah password.');
+    }
+
+    const passwordHash = await bcrypt.hash(password, 10);
+    await updateUserPassword(user.id, passwordHash, connection);
+    await deletePasswordResetTokensForUser(user.id, connection);
+    await connection.commit();
+    transactionStarted = false;
+
+    const updated = await findUserById(user.id);
+    return res.status(200).json({
+      success: true,
+      message: 'Password berhasil dibuat.',
+      ...issueSession(updated),
+    });
+  } catch (error) {
+    if (transactionStarted) await connection.rollback();
+    next(error);
+  } finally {
+    connection.release();
+  }
+};
+
+export const changePassword = async (req, res, next) => {
+  const connection = await pool.getConnection();
+  let transactionStarted = false;
+  try {
+    const currentPassword = String(req.body?.currentPassword || '');
+    const newPassword = typeof req.body?.newPassword === 'string' ? req.body.newPassword : '';
+    validatePassword(newPassword, 'Password baru harus berisi 8-72 byte.');
+
+    await connection.beginTransaction();
+    transactionStarted = true;
+    const [rows] = await connection.query(
+      'SELECT id, password FROM users WHERE id = ? LIMIT 1 FOR UPDATE',
+      [req.user.id],
+    );
+    const user = rows[0];
+    if (!user) throw httpError(401, 'Sesi tidak valid. Silakan login kembali.');
+    if (user.password === null) {
+      throw httpError(400, 'Akun belum memiliki password. Silakan buat password terlebih dahulu.');
+    }
+    if (!currentPassword || !(await bcrypt.compare(currentPassword, user.password))) {
+      throw httpError(401, 'Password saat ini salah.');
+    }
+    if (currentPassword === newPassword) {
+      throw httpError(400, 'Password baru harus berbeda dari password lama.');
+    }
+
+    const passwordHash = await bcrypt.hash(newPassword, 10);
+    await updateUserPassword(user.id, passwordHash, connection);
+    await deletePasswordResetTokensForUser(user.id, connection);
+    await connection.commit();
+    transactionStarted = false;
+
+    const updated = await findUserById(user.id);
+    return res.status(200).json({
+      success: true,
+      message: 'Password berhasil diperbarui. Sesi lain telah keluar.',
+      ...issueSession(updated),
+    });
+  } catch (error) {
+    if (transactionStarted) await connection.rollback();
+    next(error);
+  } finally {
+    connection.release();
   }
 };
 
@@ -340,17 +479,5 @@ export const resetPassword = async (req, res, next) => {
       });
     }
     return next(error);
-  }
-};
-
-export const me = async (req, res, next) => {
-  try {
-    const user = await findUserById(req.user.id);
-    if (!user) {
-      return res.status(401).json({ success: false, message: 'Sesi tidak valid. Silakan login kembali.' });
-    }
-    return res.status(200).json({ success: true, user: toUserDTO(user) });
-  } catch (error) {
-    next(error);
   }
 };

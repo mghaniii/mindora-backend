@@ -1,4 +1,10 @@
 import { getExerciseQuiz, submitExercise } from '../models/exercise.model.js';
+import {
+  getLatihanCatalogRows,
+  getLatihanDailyStatsRow,
+  getLatihanPerformanceRows,
+} from '../models/latihan-stats.model.js';
+import { findUserById } from '../models/user.model.js';
 import { httpError, requireNonNegativeInteger, requireUuid } from '../utils/activityValidation.js';
 
 const toQuizConfigDTO = (exercise) => ({
@@ -48,6 +54,60 @@ const toQuizResultDTO = ({ attempt, answers }) => {
       pointsEarned: answer.pointsEarned,
     })),
   };
+};
+
+const requireSessionUser = async (userId) => {
+  const user = await findUserById(userId);
+  if (!user) throw httpError(401, 'Sesi tidak valid. Silakan login kembali.');
+  return user;
+};
+
+const toLatihanCatalogDTO = (row) => ({
+  id: row.id,
+  exerciseType: row.exercise_type,
+  topicSlug: row.topic_slug,
+  topicLabel: row.topic_label,
+  title: row.title,
+  description: row.description,
+  questionsCount: Number(row.questions_count),
+  questionsLabel: row.questions_label,
+  durationMinutes: Number(row.duration_minutes),
+  xpReward: row.xp_reward === null ? null : Number(row.xp_reward),
+  tag: row.tag_label ? { label: row.tag_label, variant: row.tag_variant } : null,
+  iconType: row.icon_type,
+  phase: row.phase,
+  createdAt: row.created_at,
+});
+
+export const getLatihanCatalog = async (req, res, next) => {
+  try {
+    await requireSessionUser(req.user.id);
+    const rows = await getLatihanCatalogRows();
+    return res.status(200).json({
+      success: true,
+      data: rows.map(toLatihanCatalogDTO),
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getLatihanDailyStats = async (req, res, next) => {
+  try {
+    const data = await getLatihanDailyStatsRow(req.user.id);
+    return res.status(200).json({ success: true, data });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getLatihanPerformance = async (req, res, next) => {
+  try {
+    const data = await getLatihanPerformanceRows(req.user.id);
+    return res.status(200).json({ success: true, data });
+  } catch (error) {
+    next(error);
+  }
 };
 
 export const getLatihanQuiz = async (req, res, next) => {

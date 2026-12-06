@@ -34,6 +34,21 @@ export const toDashboardSummaryDTO = (row) => {
   };
 };
 
+export const toLevelDTO = (row) => ({
+  totalXp: toNonNegativeNumber(row.total_xp),
+  level: toNonNegativeNumber(row.level),
+  title: toNullableString(row.title),
+  currentLevelXp: toNonNegativeNumber(row.current_level_xp),
+  nextLevelXp: row.next_level_xp === null
+    ? null
+    : toNonNegativeNumber(row.next_level_xp),
+  nextLevel: row.next_level === null
+    ? null
+    : toNonNegativeNumber(row.next_level),
+  progressPercent: toPercentage(row.progress_percent),
+  isMaxLevel: Boolean(row.is_max_level),
+});
+
 export const toContinueLearningDTO = (row) => {
   if (!row) return null;
 
