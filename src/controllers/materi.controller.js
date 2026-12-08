@@ -1,4 +1,5 @@
 import { getMaterialsWithProgress, updateMaterialProgress } from '../models/material.model.js';
+import { getMaterialModules } from '../models/material-modules.model.js';
 import { httpError, requireNonNegativeInteger } from '../utils/activityValidation.js';
 
 const toMaterialDTO = (m) => ({
@@ -23,6 +24,16 @@ export const getMaterials = async (req, res, next) => {
     const userId = req.user.id;
     const materials = await getMaterialsWithProgress(userId);
     return res.status(200).json({ success: true, data: materials.map(toMaterialDTO) });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getMaterialDetail = async (req, res, next) => {
+  try {
+    const detail = await getMaterialModules(req.user.id, req.params.materialId);
+    if (!detail) throw httpError(404, 'Materi tidak ditemukan.');
+    return res.status(200).json({ success: true, data: detail });
   } catch (error) {
     next(error);
   }
