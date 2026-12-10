@@ -46,8 +46,8 @@ INSERT INTO materials
    prerequisite_id, required_level, sort_order)
 VALUES
   ('mat-1', 'Operasi Pecahan Campuran', 'Bilangan Rasional', 'bilangan',
-   'Menjumlahkan dan mengurangkan pecahan campuran dengan penyebut berbeda.',
-   'Bab 4 • Bilangan Rasional', 4, 8, 25, 100, NULL, NULL, 1),
+   'Mengenal pecahan campuran, menyamakan penyebut, lalu menyelesaikan penjumlahan, pengurangan, perkalian, pembagian, dan soal cerita pecahan.',
+   'Bab 4 • Bilangan Rasional', 5, 8, 31, 100, NULL, NULL, 1),
   ('mat-2', 'Bilangan Bulat & Garis Bilangan', 'Bilangan Bulat', 'bilangan',
    'Memahami nilai bilangan bulat dan posisinya pada garis bilangan.',
    'Bab 2 • Bilangan Bulat', 6, 6, 20, 80, NULL, NULL, 2),
@@ -266,7 +266,7 @@ ON DUPLICATE KEY UPDATE
 INSERT INTO user_material_progress
   (user_id, material_id, status, progress_percentage, completed_subtopics, score, last_activity_at)
 VALUES
-  (1, 'mat-1', 'in_progress', 75, 3, NULL, NOW()),
+  (1, 'mat-1', 'in_progress', 60, 3, NULL, NOW()),
   (1, 'mat-2', 'completed', 100, 6, 95, DATE_SUB(NOW(), INTERVAL 2 DAY)),
   (1, 'mat-4', 'prerequisite_progress', 0, 0, NULL, NULL),
   (1, 'mat-5', 'locked_prerequisite', 0, 0, NULL, NULL),
