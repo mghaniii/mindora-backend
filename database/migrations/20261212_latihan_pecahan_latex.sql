@@ -10,10 +10,15 @@
 -- Escaping:
 -- - kolom teks biasa: backslash LaTeX digandakan 2x (\\tfrac tersimpan \tfrac)
 -- - kolom options (JSON): digandakan 4x (\\\\tfrac -> \\tparse \tfrac)
--- Idempoten: murni UPDATE, aman dijalankan ulang.
+-- Idempoten: UPDATE + ALTER MODIFY, aman dijalankan ulang.
 -- Run with the target database already selected.
 
 USE mindora_db;
+
+-- Rumus lat-6 sepanjang 131 karakter, sedangkan kolom lama varchar(120)
+-- memotongnya di tengah LaTeX (MySQL non-strict). ALTER MODIFY ke 255
+-- bersifat instant (metadata only); schema.sql sudah ikut diperbarui.
+ALTER TABLE exercises MODIFY formula_expression VARCHAR(255) NULL;
 
 UPDATE exercises SET formula_expression = '$a\\,\\tfrac{b}{c} = \\tfrac{a\\cdot c + b}{c}$' WHERE id = 'lat-5';
 UPDATE exercises SET formula_expression = '$\\tfrac{a}{b} \\times \\tfrac{c}{d} = \\tfrac{a\\cdot c}{b\\cdot d}$; $\\tfrac{a}{b} \\div \\tfrac{c}{d} = \\tfrac{a}{b} \\times \\tfrac{d}{c}$' WHERE id = 'lat-6';

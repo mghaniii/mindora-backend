@@ -173,7 +173,7 @@ CREATE TABLE exercises (
   tag_variant       ENUM('danger','primary','secondary') NULL,
   icon_type         VARCHAR(40) NOT NULL DEFAULT 'matrix-grid',
   formula_title     VARCHAR(80) NULL,                -- "Rumus Determinan 2×2"
-  formula_expression VARCHAR(120) NULL,              -- "det(M) = (a·d) - (b·c)"
+  formula_expression VARCHAR(255) NULL,              -- "det(M) = (a·d) - (b·c)"
   phase             VARCHAR(60) NOT NULL DEFAULT 'Fase F SMA • Matematika Wajib',
   is_active         TINYINT(1) NOT NULL DEFAULT 1,
   created_at        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
