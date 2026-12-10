@@ -10,7 +10,7 @@
 --  tabel material_modules sudah dibuat oleh
 --  migrations/20261208_material_modules.sql.
 --
---  Isi: 33 sub-bab untuk 6 materi (mat-1 .. mat-6), masing-masing
+--  Isi: 34 sub-bab untuk 6 materi (mat-1 .. mat-6), masing-masing
 --  berisi judul, ringkasan, rumus kunci, contoh soal + pembahasan.
 -- ============================================================
 
@@ -21,16 +21,93 @@ DELETE FROM material_modules;
 INSERT INTO material_modules
   (material_id, module_index, title, summary, key_formula, example_problem, example_solution, duration_minutes)
 VALUES
-  ('mat-1', 1, 'Menyamakan Penyebut Pecahan', 'Menjumlahkan atau mengurangkan pecahan dimulai dari menyamakan penyebut menggunakan KPK.', 'a/b ± c/d = (a·KPK/b ± c·KPK/d)/KPK', 'Hitung 1/4 + 2/3.', 'KPK(4,3) = 12. 1/4 = 3/12 dan 2/3 = 8/12, maka 3/12 + 8/12 = 11/12.', 6),
-  ('mat-1', 2, 'Penjumlahan & Pengurangan Pecahan Campuran', 'Pecahan campuran dapat diubah ke pecahan biasa atau dijumlahkan bagian bulat dan pecahannya secara terpisah.', 'a b/c = (a·c + b)/c', 'Hitung 2 1/3 + 1 1/6.', 'KPK(3,6) = 6. 2 1/3 = 2 2/6. Bagian bulat: 2 + 1 = 3. Pecahan: 2/6 + 1/6 = 3/6 = 1/2. Hasil 3 1/2.', 7),
-  ('mat-1', 3, 'Perkalian & Pembagian Pecahan', 'Perkalian dilakukan tegak lurus pembilang dan penyebut; pembagian dikerjakan dengan membalik pecahan pembaginya.', 'a/b × c/d = (ac)/(bd)', 'Hitung 3/5 ÷ 10/9.', '3/5 × 9/10 = (3×9)/(5×10) = 27/50.', 6),
-  ('mat-1', 4, 'Soal Cerita Pecahan', 'Soal cerita pecahan diterjemahkan menjadi operasi pecahan sesuai konteks, lalu diselesaikan dengan aturan yang telah dipelajari.', '', 'Toni memakan 1/4 bagian kue dan Riani memakan 2/4 bagian. Berapa sisa kue?', 'Bagian yang dimakan = 1/4 + 2/4 = 3/4. Sisa = 1 − 3/4 = 1/4 bagian kue.', 6),
-  ('mat-2', 1, 'Mengenal Bilangan Bulat', 'Bilangan bulat mencakup bilangan bulat positif, nol, dan bilangan bulat negatif.', 'B = {..., -3, -2, -1, 0, 1, 2, 3, ...}', 'Sebutkan tiga bilangan bulat negatif.', 'Contoh: -1, -5, dan -100. Bilangan negatif berada di sebelah kiri nol pada garis bilangan.', 6),
-  ('mat-2', 2, 'Bilangan Bulat dalam Kehidupan', 'Suhu, utang, dan kedalaman di bawah permukaan laut adalah contoh penggunaan bilangan negatif.', '', 'Suhu kamar 24 derajat Celsius dan suhu freezer -18 derajat Celsius. Berapa selisihnya?', '24 - (-18) = 24 + 18 = 42 derajat Celsius.', 6),
-  ('mat-2', 3, 'Menggambar Garis Bilangan', 'Garis bilangan memiliki titik asal 0, bilangan positif di kanan, dan bilangan negatif di kiri.', '', 'Letakkan -3 dan 2 pada garis bilangan, lalu bandingkan.', '-3 berada tiga satuan di kiri 0, sedangkan 2 dua satuan di kanan 0. Karena -3 di kiri 2, maka -3 < 2.', 6),
-  ('mat-2', 4, 'Penjumlahan & Pengurangan Bilangan Bulat', 'Penjumlahan bilangan berlawanan tanda diselesaikan dengan selisih nilai mutlak dan mengambil tanda bilangan yang lebih besar.', 'a + (-b) = a - b', 'Hitung 7 + (-10).', '|7| = 7 dan |-10| = 10. Selisih 10 - 7 = 3 dengan tanda negatif, maka hasil -3.', 7),
-  ('mat-2', 5, 'Perkalian & Pembagian Bilangan Bulat', 'Bilangan dengan tanda sama menghasilkan hasil positif; tanda berbeda menghasilkan hasil negatif.', '(-a) × (-b) = ab;  (-a) × b = -ab', 'Hitung (-6) × 4 dan (-6) × (-4).', '(-6) × 4 = -24 (tanda berbeda). (-6) × (-4) = 24 (tanda sama).', 6),
-  ('mat-2', 6, 'Nilai Mutlak Bilangan Bulat', 'Nilai mutlak menyatakan jarak bilangan dari nol, sehingga selalu positif atau nol.', '|a| = a untuk a ≥ 0; |a| = -a untuk a < 0', 'Hitung |-9| + |3|.', '|-9| = 9 dan |3| = 3, maka 9 + 3 = 12.', 6),
+  ('mat-1', 1, 'Apa Itu Pecahan Campuran?',
+   'Pecahan campuran adalah bilangan yang memadukan bilangan bulat dan pecahan biasa, contohnya 2 1/3 yang dibaca dua satu-per-tiga. Di balik tulisannya, 2 1/3 sebenarnya berarti 2 + 1/3: spasi di antara kedua bilangan itu dibaca “dan”, bukan perkalian. Pecahan campuran dipakai karena banyak besaran dalam kehidupan sehari-hari tidak bulat: 1 1/2 kg gula, 2 1/4 jam perjalanan, tinggi badan 1 3/4 meter.
+   Kapan pun diperlukan, bilangan ini dapat diubah menjadi pecahan biasa: 2 1/3 = (2·3 + 1)/3 = 7/3. Sebaliknya, 7/3 dapat dikembalikan menjadi 2 1/3. Inilah dua wajah dari bilangan yang sama, dan kemampuan berpindah di antara keduanya menjadi kunci semua operasi pada sub-bab berikutnya.
+   Tahukah kamu? Sekitar 3.500 tahun lalu, para ahli matematika Mesir Kuno pada dasarnya hanya memakai pecahan dengan pembilang 1, seperti 1/2, 1/3, dan 1/4 (Papirus Rhind, 1550 SM). Akibatnya, menjumlahkan pecahan bagi mereka pekerjaan berat: mereka harus menulis 2/5 sebagai 1/3 + 1/15 melalui tabel khusus. Hari ini kamu dapat melakukan hal yang sama hanya dengan menyamakan penyebut.',
+   '2 1/3 = 2 + 1/3 = (2·3 + 1)/3 = 7/3',
+   'Tuliskan 3 2/5 dalam bentuk pecahan biasa, lalu kembalikan 17/4 menjadi pecahan campuran.',
+   '3 2/5 = 3 + 2/5 = 15/5 + 2/5 = 17/5.
+   17 dibagi 4 = 4 bersisa 1, sehingga 17/4 = 4 1/4: bagian bulatnya 4, sedangkan sisanya, 1, menjadi pembilang pecahan.',
+   6),
+  ('mat-1', 2, 'Menyamakan Penyebut Pecahan',
+   'Pecahan hanya dapat dijumlahkan atau dikurangkan jika penyebutnya sama, karena penyebut menyatakan ukuran potongan. Bayangkan 1/4 dan 2/3 sebagai potongan kue dengan ukuran berbeda: keduanya tidak dapat langsung dihitung. Solusinya adalah menyeragamkan ukuran potongan tanpa mengubah besar porsi, yaitu memakai KPK dari kedua penyebut.
+   KPK(4, 3) = 12 menghasilkan 1/4 = 3/12 (setiap potongan perempat dipotong menjadi tiga) dan 2/3 = 8/12. Pecahan seperti ini disebut pecahan senilai: nilainya sama, “kemasannya” berbeda. Setelah ukurannya sama, pembilang tinggal dijumlah atau dikurangi seperti bilangan biasa.
+   Mengapa memakai KPK, bukan kelipatan persekutuan lain? KPK menghasilkan ukuran potongan terkecil yang masih cocok untuk kedua pecahan, sehingga angka yang dikerjakan tetap ringkas.',
+   'a/b ± c/d: ubah ke pecahan senilai dengan KPK(b,d), lalu jumlah/kurangi pembilangnya',
+   'Hitung 1/4 + 2/3.',
+   'KPK(4, 3) = 12. Ubah ke pecahan senilai: 1/4 = 3/12 dan 2/3 = 8/12. Jumlahkan pembilangnya: 3/12 + 8/12 = 11/12.',
+   6),
+  ('mat-1', 3, 'Penjumlahan & Pengurangan Pecahan Campuran',
+   'Untuk menghitung 2 1/3 + 1 1/6 ada dua jalan. Jalan pertama: ubah kedua pecahan campuran menjadi pecahan biasa, 2 1/3 = 7/3 dan 1 1/6 = 7/6, lalu samakan penyebut seperti pada sub-bab sebelumnya. Jalan kedua: pisahkan bagian bulat dan bagian pecahannya, hitung masing-masing, lalu satukan kembali.
+   Dengan jalan kedua, bagian bulat 2 + 1 = 3, sedangkan pecahannya 1/3 + 1/6 = 2/6 + 1/6 = 3/6 = 1/2, sehingga hasilnya 3 1/2. Jalan kedua sering lebih cepat karena angka yang dihitung tetap kecil. Pengurangan dikerjakan dengan cara yang sama; jika pecahan pengurangnya lebih besar, pinjam dahulu satu unit dari bagian bulat.',
+   'a b/c ± d e/f: jumlah (atau kurang) bagian bulat dan pecahan secara terpisah',
+   'Hitung 2 1/3 + 1 1/6.',
+   'KPK(3, 6) = 6. Bagian bulat: 2 + 1 = 3. Pecahan: 1/3 + 1/6 = 2/6 + 1/6 = 3/6 = 1/2. Satukan: 3 + 1/2 = 3 1/2.
+   Bisa juga melalui pecahan biasa: 2 1/3 = 7/3 = 14/6 dan 1 1/6 = 7/6, sehingga 14/6 + 7/6 = 21/6 = 3 3/6 = 3 1/2. Kedua jalan memberikan hasil yang sama.',
+   7),
+  ('mat-1', 4, 'Perkalian & Pembagian Pecahan',
+   'Berbeda dengan penjumlahan, perkalian pecahan tidak memerlukan penyebut yang sama: kalikan pembilang dengan pembilang dan penyebut dengan penyebut. Di balik layar, perkalian pecahan berarti mengambil sebagian dari sebagian: setengah dari setengah = 1/2 × 1/2 = 1/4. Itulah sebabnya mengalikan pecahan justru membuat hasilnya lebih kecil, kebalikan dari perkalian bilangan bulat.
+   Pembagian dikerjakan dengan membalik pecahan pembagi lalu mengalikannya, karena suatu pecahan dikalikan dengan kebalikannya akan menghasilkan 1. Jadi, membagi dengan 10/9 sama saja dengan mengalikan dengan 9/10.',
+   'a/b × c/d = (a·c)/(b·d);  a/b ÷ c/d = a/b × d/c',
+   'Hitung 3/5 ÷ 10/9.',
+   'Balik pecahan pembaginya: 3/5 ÷ 10/9 = 3/5 × 9/10 = (3·9)/(5·10) = 27/50.',
+   6),
+  ('mat-1', 5, 'Soal Cerita Pecahan',
+   'Soal cerita pecahan menjadi mudah bila dikerjakan dengan empat langkah: baca soal lalu tentukan apa yang ditanyakan; nyatakan kalimat penting sebagai pecahan, misalnya setengah loyang = 1/2; pilih operasi yang sesuai (sisa memakai pengurangan, gabungan memakai penjumlahan, dan kata “dari” biasanya menandai perkalian); terakhir, hitung lalu kembalikan hasilnya ke konteks soal.
+   Jika ragu, gambar modelnya. Menggambar loyang kue memperlihatkan dengan jelas bahwa 1/4 + 1/2 = 3/4, bukan 2/6.',
+   '',
+   'Toni memakan 1/4 bagian kue dan Riani memakan 2/4 bagian. Berapa sisa kue?',
+   'Langkah 1: ditanyakan sisa kue. Langkah 2: Toni memakan 1/4 dan Riani memakan 2/4. Langkah 3: sisa = 1 − (1/4 + 2/4). Langkah 4: bagian yang dimakan = 3/4, sehingga sisa = 1 − 3/4 = 1/4 bagian kue.',
+   6),
+  ('mat-2', 1, 'Mengenal Bilangan Bulat',
+   'Bilangan bulat adalah gabungan bilangan cacah dengan lawan-lawannya, yaitu bilangan yang jika dijumlahkan dengan bilangan semula menghasilkan 0. Himpunan bilangan bulat ditulis B = {..., -3, -2, -1, 0, 1, 2, 3, ...}. Kata "bulat" menegaskan bahwa anggotanya tidak memiliki bagian pecahan, berbeda dengan 1/2 atau 2,5.
+Premis pertama: setiap bilangan cacah memiliki lawan. Lawan dari 3 adalah -3 karena 3 + (-3) = 0. Dari kebutuhan mencatat keadaan di bawah titik acuan lahirlah bilangan negatif: suhu di bawah 0, saldo utang, dan kedalaman di bawah permukaan laut. Karena itu 0 menempati kedudukan khusus: ia bukan positif dan bukan negatif, melainkan batas atau titik acuan.
+Setiap bilangan bulat menempati satu titik pada garis bilangan. Jarak titik ke 0 menyatakan besar bilangan, sedangkan posisi kiri-kanan menyatakan arah. Miskonsepsi umum: -5 dianggap lebih besar dari -1 karena 5 > 1. Padahal tanda minus membalik arah, sehingga makin besar angkanya di belakang tanda minus, makin jauh ke kiri. Jadi -5 < -1.',
+   'B = {..., -3, -2, -1, 0, 1, 2, 3, ...}',
+   'Sebutkan tiga bilangan bulat negatif.',
+   'Contoh: -1, -5, dan -100. Bilangan negatif berada di sebelah kiri nol pada garis bilangan.',
+   6),
+  ('mat-2', 2, 'Bilangan Bulat dalam Kehidupan',
+   'Bilangan bulat dipakai karena banyak keadaan memerlukan dua arah dari satu titik acuan. Suhu diukur dari 0 derajat Celsius: 24 berarti 24 derajat di atas titik beku, sedangkan -18 berarti 18 derajat di bawahnya. Utang Rp50.000 dapat ditulis -50.000, dan kedalaman 8 meter di bawah permukaan laut ditulis -8.
+Premisnya: tanda + dan - menyatakan arah, sedangkan angkanya menyatakan besar atau jarak dari titik acuan. Selisih dua keadaan dihitung dengan pengurangan. Mengurangi bilangan negatif sama dengan menambah lawannya, karena menghapus 18 satuan di bawah nol berarti naik 18 satuan. Maka 24 - (-18) = 24 + 18 = 42 derajat Celsius.
+Aturan ini konsisten untuk semua konteks. Jika kedalaman berubah dari -8 m menjadi -3 m, perubahannya adalah -3 - (-8) = -3 + 8 = 5 m, yaitu naik 5 meter. Jika utang -50.000 dilunasi, saldo berubah sebanyak 0 - (-50.000) = +50.000. Jadi tanda negatif bukan sekadar hiasan, melainkan informasi arah yang wajib diperhitungkan saat menghitung selisih.',
+   '',
+   'Suhu kamar 24 derajat Celsius dan suhu freezer -18 derajat Celsius. Berapa selisihnya?',
+   '24 - (-18) = 24 + 18 = 42 derajat Celsius.',
+   6),
+  ('mat-2', 3, 'Menggambar Garis Bilangan',
+   'Garis bilangan adalah gambar dari aturan urutan bilangan bulat. Premisnya sederhana: pilih satu titik sebagai 0, tetapkan satu satuan panjang, lalu letakkan bilangan positif ke kanan dan bilangan negatif ke kiri dengan jarak sesuai besarnya. Bergerak ke kanan berarti bertambah, bergerak ke kiri berarti berkurang.
+Dari aturan itu muncul cara membandingkan: a < b tepat ketika a berada di sebelah kiri b. Karena itu -3 < 2 bukan disebabkan 3 > 2, melainkan karena -3 berada di kiri 0 dan 2 berada di kanan 0. Untuk dua bilangan negatif, yang lebih ke kiri lebih kecil: -7 < -2 karena -7 lebih jauh ke kiri daripada -2.
+Jarak sebuah titik ke 0 disebut nilai mutlak. Bilangan yang berlawanan, misalnya -3 dan 3, berjarak sama dari 0 tetapi arahnya berbeda. Miskonsepsi yang sering terjadi adalah mengurutkan bilangan hanya berdasarkan angkanya tanpa memperhatikan tanda dan posisi pada garis bilangan.',
+   '',
+   'Letakkan -3 dan 2 pada garis bilangan, lalu bandingkan.',
+   '-3 berada tiga satuan di kiri 0, sedangkan 2 dua satuan di kanan 0. Karena -3 di kiri 2, maka -3 < 2.',
+   6),
+  ('mat-2', 4, 'Penjumlahan & Pengurangan Bilangan Bulat',
+   'Penjumlahan bilangan bulat dapat dibaca sebagai perpindahan pada garis bilangan. Premisnya: menambah bilangan positif berarti melangkah ke kanan, sedangkan menambah bilangan negatif berarti melangkah ke kiri. Dari aturan ini, 7 + (-10) berarti mulai dari 7 lalu melangkah 10 satuan ke kiri sehingga berakhir di -3.
+Karena setiap bilangan memiliki lawan yang jumlahnya 0, menambahkan -b sama dengan mengurangi b: a + (-b) = a - b. Sebaliknya, pengurangan adalah penjumlahan dengan lawan: a - b = a + (-b). Inilah alasan 5 - (-3) = 5 + 3 = 8, sebab mengurangi 3 satuan ke kiri sama dengan menambah 3 satuan ke kanan.
+Untuk bilangan berlawanan tanda, hasil mengikuti selisih nilai mutlak dan memakai tanda bilangan yang lebih besar, karena perpindahan yang lebih panjang menentukan posisi akhir. Untuk tanda yang sama, besar bilangan dijumlahkan dan tandanya dipertahankan, misalnya (-4) + (-6) = -10. Kedua aturan ini bukan hafalan baru, melainkan konsekuensi langsung dari arah perpindahan pada garis bilangan.',
+   'a + (-b) = a - b;  a - b = a + (-b)',
+   'Hitung 7 + (-10).',
+   'Mulai dari 7, lalu melangkah 10 satuan ke kiri sehingga berakhir di -3. Atau dengan aturan selisih: |7| = 7 dan |-10| = 10, selisihnya 10 - 7 = 3, dan tanda mengikuti bilangan dengan nilai mutlak lebih besar (negatif), maka hasilnya -3.',
+   7),
+  ('mat-2', 5, 'Perkalian & Pembagian Bilangan Bulat',
+   'Perkalian bilangan bulat berawal dari penjumlahan berulang: 3 × 4 = 4 + 4 + 4. Pola ini menjelaskan aturan tanda. Perhatikan 3 × 2 = 6, 3 × 1 = 3, dan 3 × 0 = 0; setiap kali pengali turun 1, hasilnya berkurang 3. Melanjutkan pola tersebut memberi 3 × (-1) = -3 dan 3 × (-2) = -6, sehingga bilangan positif dikali bilangan negatif menghasilkan bilangan negatif.
+Mengapa negatif dikali negatif menghasilkan positif? Gunakan sifat distributif dan premis bahwa bilangan ditambah lawannya sama dengan 0: (-3) × (2 + (-2)) = (-3) × 0 = 0. Di sisi lain, (-3) × 2 + (-3) × (-2) = -6 + (-3) × (-2). Agar jumlahnya 0, hasil (-3) × (-2) harus +6. Jadi (-a) × (-b) = ab.
+Pembagian adalah kebalikan perkalian: a ÷ b = c berarti c × b = a. Karena itu aturan tandanya sama dengan perkalian: tanda sama menghasilkan positif, tanda berbeda menghasilkan negatif. Contoh: (-24) ÷ (-6) = 4 dan (-24) ÷ 6 = -4. Pembagian dengan 0 tidak terdefinisi karena tidak ada bilangan yang jika dikalikan 0 menghasilkan bilangan bukan nol.',
+   '(-a) × (-b) = ab;  (-a) × b = -ab',
+   'Hitung (-6) × 4 dan (-6) × (-4).',
+   '(-6) × 4 = -24 karena tandanya berbeda. (-6) × (-4) = 24 karena tandanya sama.',
+   6),
+  ('mat-2', 6, 'Nilai Mutlak Bilangan Bulat',
+   'Nilai mutlak |a| adalah jarak bilangan a dari 0 pada garis bilangan. Karena jarak tidak pernah negatif, berlaku |a| ≥ 0 untuk semua bilangan bulat. Inilah premis utamanya: nilai mutlak mengukur seberapa jauh bilangan dari 0, bukan ke arah mana bilangan itu berada.
+Untuk a ≥ 0, jaraknya sama dengan bilangan itu sendiri sehingga |a| = a. Untuk a < 0, bilangan itu sudah negatif, sehingga lawannya -a justru positif: |-9| = -(-9) = 9. Jadi rumus |a| = -a pada a < 0 tidak berarti hasilnya negatif; -a di sini adalah bilangan positif yang menyatakan jarak.
+Konsekuensinya, persamaan |x| = 3 memiliki dua penyelesaian, yaitu x = 3 dan x = -3, karena keduanya berjarak 3 dari 0. Miskonsepsi umum adalah menganggap nilai mutlak sekadar menghapus tanda minus. Yang benar, nilai mutlak memberi jarak, dan jarak itulah yang selalu lebih besar dari atau sama dengan nol.',
+   '|a| = a untuk a ≥ 0; |a| = -a untuk a < 0',
+   'Hitung |-9| + |3|.',
+   '|-9| = 9 karena -9 berjarak 9 satuan dari 0, dan |3| = 3. Maka 9 + 3 = 12.',
+   6),
   ('mat-3', 1, 'Variabel & Konstanta', 'Variabel adalah simbol pengganti nilai yang belum diketahui, sedangkan konstanta memiliki nilai tetap.', '', 'Pada bentuk 3x + 5, sebutkan variabel, koefisien, dan konstanta.', 'Variabelnya x, koefisiennya 3, dan konstantanya 5.', 6),
   ('mat-3', 2, 'Suku dalam Bentuk Aljabar', 'Bentuk aljabar terdiri dari suku-suku yang dipisahkan oleh tanda tambah atau kurang.', '', 'Tentukan banyaknya suku pada 2x² - 5x + 7.', 'Bentuk tersebut memiliki tiga suku, yaitu 2x², -5x, dan 7.', 6),
   ('mat-3', 3, 'Penjumlahan & Pengurangan Bentuk Aljabar', 'Hanya suku-suku sejenis (sama variabel dan pangkatnya) yang dapat digabungkan.', 'ax + bx = (a + b)x', 'Sederhanakan 3x + 5 - 2x + 7.', 'Suku sejenis: 3x - 2x = x. Konstanta: 5 + 7 = 12. Maka hasilnya x + 12.', 6),
