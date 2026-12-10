@@ -35,7 +35,7 @@ Ulangi langkah yang sama untuk file migrasi **struktur** di dalam folder `backen
 7. `20261206_auth_profile_integration.sql`
 8. `20261208_material_modules.sql`
 
-> Migrasi konten `20261209_mat1_pecahan_campuran_diperluas.sql` dan `20261210_mat2_bahan_bacaan_premis.sql` **tidak perlu** diimpor pada instalasi baru karena isinya sudah termasuk di `seed_production.sql`. Untuk database yang sudah berjalan, jalankan keduanya seperti pada bagian **Memperbarui Database yang Sudah Ada** di bawah.
+> Migrasi konten `20261209_mat1_pecahan_campuran_diperluas.sql`, `20261210_mat2_bahan_bacaan_premis.sql`, dan `20261211_latihan_pecahan_bilangan_bulat.sql` **tidak perlu** diimpor pada instalasi baru karena isinya sudah termasuk di `seed_production.sql`. Untuk database yang sudah berjalan, jalankan ketiganya seperti pada bagian **Memperbarui Database yang Sudah Ada** di bawah.
 >
 > Migrasi tabel memakai `CREATE TABLE IF NOT EXISTS`, sedangkan migrasi konten memakai `DELETE` + `INSERT` ulang, jadi semuanya aman dijalankan ulang.
 
@@ -83,9 +83,10 @@ Untuk database yang sudah berisi data pengguna, **jangan** impor ulang `seed*.sq
 ```bash
 mysql -u root -p mindora_db < database/migrations/20261209_mat1_pecahan_campuran_diperluas.sql
 mysql -u root -p mindora_db < database/migrations/20261210_mat2_bahan_bacaan_premis.sql
+mysql -u root -p mindora_db < database/migrations/20261211_latihan_pecahan_bilangan_bulat.sql
 ```
 
-Keduanya idempoten (`DELETE` + `INSERT` ulang per materi), jadi aman dijalankan lebih dari sekali.
+Ketiganya idempoten, jadi aman dijalankan lebih dari sekali.
 
 ## Cara Alternatif: via CLI
 
@@ -120,7 +121,7 @@ mysql -u root -p mindora_db < seed_latihan.sql
 
 > Untuk database production yang **sudah berjalan**, jangan jalankan blok di atas. Cukup backup lalu jalankan migrasi konten baru (`20261209` dan `20261210`) seperti pada bagian **Memperbarui Database yang Sudah Ada**.
 
-Verifikasi: harus muncul 6 materi + 34 sub-bab + 32 soal latihan + 10 soal diagnostik, dengan **0 user**.
+Verifikasi: harus muncul 6 materi + 34 sub-bab + 56 soal (46 latihan + 10 kuis harian) + 10 soal diagnostik, dengan **0 user**.
 
 ## Troubleshooting
 

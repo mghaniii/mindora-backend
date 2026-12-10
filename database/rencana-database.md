@@ -131,7 +131,7 @@ Daripada tabel log terpisah, `v_user_activities` menggabungkan (`UNION ALL`) `us
 **`exercises`** — daftar latihan & kuis harian
 | Kolom | Tipe | Keterangan |
 |---|---|---|
-| `id` | VARCHAR(40) PK | 'lat-1'...'lat-4', 'kuis-harian' |
+| `id` | VARCHAR(40) PK | 'lat-1'...'lat-8', 'kuis-harian' |
 | `exercise_type` | ENUM('latihan','kuis_harian') | |
 | `topic_slug`, `topic_label` | VARCHAR | topik sekaligus untuk GROUP BY penguasaan |
 | `title`, `description`, `questions_count`, `questions_label` | | info kartu |
@@ -246,8 +246,8 @@ Untuk demo presentasi, data dirancang **konsisten secara internal** (mock fronte
 - **`levels`**: (1,0,'Pemula Penasaran'), (2,200,'Pelajar Konsisten'), (3,500,'Siswa Adaptif Mandiri'), (4,900,'Explorer Andal'), (5,1400,'Master Matematika').
 - **`users`**: Budi Pratama (`budi@mindora.com`, 'Kelas 2 SMA') sebagai user utama + 4 teman kelas (Budi Santoso, Dinda Ayu, Eka Putra, Rizki Ramadhan).
 - **`materials`** (6): persis `KATALOG_MATERI` — mat-1 `in_progress` 75% (3/4 sub-bab), mat-2 `completed` 100% skor 95, mat-3 `ready` (+120 XP), mat-4 `prerequisite_progress`, mat-5 `locked_prerequisite` (prerequisite mat-3), mat-6 `locked_level` 4.
-- **`exercises`** (5): lat-1...lat-4 + `kuis-harian` dengan durasi, XP (NULL di lat-4 remedial), tag, formula, icon.
-- **`quiz_questions`** (32): distribusi 6/8/5/3/10 soal; **total poin kuis harian = 100** agar `scoreLabel "90 / 100"` terbentuk natural dari `earned_points/total_points`.
+- **`exercises`** (9): lat-1...lat-8 + `kuis-harian` dengan durasi, XP (NULL di lat-4 remedial), tag, formula, icon.
+- **`quiz_questions`** (56): distribusi 6/8/5/3/6/6/6/6/10 soal; **total poin kuis harian = 100** agar `scoreLabel "90 / 100"` terbentuk natural dari `earned_points/total_points`.
 - **`diagnostic_questions`** (4): soal mock lengkap (options dengan `isCorrect`, steps, final_result, hint).
 - **`user_quiz_attempts`**: total XP Budi ≈ **760** → Level 3, (760−500)/(900−500) = **65% menuju Level 4** (cocok dengan Sidebar yang masih hardcode). XP minggu berjalan: Santoso 420 > Budi 350 > Dinda 300 → urutan leaderboard.
 - **`diagnostic_history`**: Budi 92 (terbaru), 85, 78, 81, 65.

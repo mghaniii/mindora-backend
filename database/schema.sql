@@ -159,7 +159,7 @@ CREATE TABLE user_material_progress (
 -- Topik disimpan langsung sebagai kolom (tidak pakai tabel topics)
 -- agar query rekap penguasaan topik cukup GROUP BY topic_label
 CREATE TABLE exercises (
-  id                VARCHAR(40) NOT NULL,            -- 'lat-1'...'lat-4', 'kuis-harian'
+  id                VARCHAR(40) NOT NULL,            -- 'lat-1'...'lat-8', 'kuis-harian'
   exercise_type     ENUM('latihan','kuis_harian') NOT NULL DEFAULT 'latihan',
   topic_slug        VARCHAR(40) NOT NULL,            -- 'matriks','komposisi','kalkulus','statistika'
   topic_label       VARCHAR(80) NOT NULL,            -- "Matriks & Sistem Persamaan Linier (SPLDV)"
