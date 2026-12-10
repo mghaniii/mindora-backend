@@ -39,6 +39,7 @@ DROP TABLE IF EXISTS password_resets;
 DROP TABLE IF EXISTS user_oauth_identities;
 DROP TABLE IF EXISTS users;
 DROP TABLE IF EXISTS levels;
+DROP TABLE IF EXISTS daily_quiz_assignments;
 
 -- ============================================================
 --  DOMAIN 1: AUTENTIKASI & PROFIL
