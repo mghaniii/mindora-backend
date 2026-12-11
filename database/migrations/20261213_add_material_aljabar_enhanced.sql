@@ -18,10 +18,8 @@
 --   4. Semua LaTeX dibungkus $...$, kata Indonesia pakai \\text{...}
 -- ============================================================
 
--- 1. Update deskripsi materi mat-3 (prosa tanpa markdown)
-UPDATE materials
-SET description_detail = 'Bayangkan kamu berbelanja di toko buku. Kamu ingin membeli tiga buku yang harganya sama, tetapi belum tahu berapa harganya. Bagaimana cara menuliskan total belanja sebelum sampai di kasir? Di sinilah aljabar lahir. Aljabar adalah bahasa untuk bicara tentang hal yang belum kita ketahui — seperti harga buku, usia seseorang, atau jarak yang belum diukur — tanpa harus menebak angkanya. Variabel seperti $x$ adalah wadah kosong yang bisa diisi nilai apa pun. Konstanta seperti $3$ atau $5$ adalah angka yang sudah pasti. Ketika keduanya bertemu, kita bisa menyusun model yang menjawab pertanyaan sederhana: kalau harganya ternyata sekian, berapa total belanjaku? Materi ini tidak akan menyuruhmu menghafal rumus. Sebaliknya, ia mengajakmu menemukan sendiri alasan di balik setiap aturan: kenapa hanya suku sejenis yang bisa digabung, kenapa distributif harus menyebar ke semua bagian, dan kenapa soal cerita lebih mudah dipecahkan dengan variabel. Setiap rumus punya cerita, dan setiap cerita masuk akal. Setelah membacanya, kamu tidak hanya bisa menghitung — kamu akan paham kenapa cara itu dipilih, dan kapan memakainya.'
-WHERE id = 'mat-3';
+-- 1. 
+USE mindora_db;
 
 -- 2. DELETE lama (idempoten, aman dijalankan ulang)
 DELETE FROM material_modules WHERE material_id = 'mat-3';
