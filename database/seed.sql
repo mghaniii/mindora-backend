@@ -52,7 +52,14 @@ VALUES
    'Memahami nilai bilangan bulat dan posisinya pada garis bilangan.',
    'Bab 2 • Bilangan Bulat', 6, 2, 20, 80, NULL, NULL, 2),
   ('mat-3', 'Pengenalan Variabel & Bentuk Aljabar', 'Aljabar Dasar', 'aljabar',
-   'Mengenal variabel, suku sejenis, dan model matematika sederhana.',
+   'Mengenal variabel, suku sejenis, dan model matematika sederhana. ALJABAR ADALAH BAHAN BACAAN WAJIB KARENA:
+
+   • Variabel mewakili nilai yang belum diketahui dalam situasi nyata (harga yang berubah, jarak yang tidak diketahui, usia yang mengalir)
+   • Setiap rumus matematika memiliki "alasan" atau aturan yang harus ditaati agar hasilnya benar dan bermakna
+   • Aljabar adalah "bahasa" untuk menerjemahkan masalah nyata menjadi bentuk yang bisa diselesaikan
+   • Setiap rumus di materi ini dibekali penjelasan mengapa rumus itu harus digunakan, bukan sekadar dihafal
+
+   Materi ini Bekalimu dengan "alat bantu pikir" untuk bertanya: "Nilai apa yang membuat pernyataan ini benar?" dan "Rumus ini dipakai karena alasan berikut:",
    'Bab 5 • Aljabar', 5, 10, 35, 120, NULL, NULL, 3),
   ('mat-4', 'Persamaan Linear Satu Variabel', 'Aljabar Lanjutan', 'aljabar',
    'Menyelesaikan persamaan linear satu variabel dengan operasi pada kedua ruas.',

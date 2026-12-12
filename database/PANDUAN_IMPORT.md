@@ -34,6 +34,9 @@ Ulangi langkah yang sama untuk file migrasi **struktur** di dalam folder `backen
 6. `20261205_password_reset_tokens.sql`
 7. `20261206_auth_profile_integration.sql`
 8. `20261208_material_modules.sql`
+9. `20261216_cara_berpikir_matematika.sql` — **materi pengantar baru** (struktur + isi). Untuk instalasi baru, jalankan file ini **setelah** import `seed.sql`/`seed_material_modules.sql`, karena seed memakai `DELETE FROM materials` yang akan menghapus materi baru ini.
+10. `20261217_membiasakan_simbol_matematika.sql` — materi pengantar kedua (`mat-7`) dengan 8 sub-bab; urutan import sama dengan butir 9.
+
 
 > Migrasi konten `20261209_mat1_pecahan_campuran_diperluas.sql`, `20261210_mat2_bahan_bacaan_premis.sql`, dan `20261211_latihan_pecahan_bilangan_bulat.sql` **tidak perlu** diimpor pada instalasi baru karena isinya sudah termasuk di `seed_production.sql`. Untuk database yang sudah berjalan, jalankan ketiganya seperti pada bagian **Memperbarui Database yang Sudah Ada** di bawah.
 >
@@ -66,6 +69,8 @@ Hasil yang diharapkan:
 ```
 material_id | jumlah_sub_bab
 ----------------------------
+mat-0       | 7
+mat-7       | 8
 mat-1       | 5
 mat-2       | 6
 mat-3       | 5
@@ -74,7 +79,7 @@ mat-5       | 7
 mat-6       | 5
 ```
 
-Kalau muncul **total 34 baris**, import berhasil dan fitur halaman detail materi siap dipakai.
+Kalau muncul **total 49 baris** (8 materi), import berhasil dan fitur halaman detail materi siap dipakai.
 
 ## Memperbarui Database yang Sudah Ada
 
@@ -84,9 +89,11 @@ Untuk database yang sudah berisi data pengguna, **jangan** impor ulang `seed*.sq
 mysql -u root -p mindora_db < database/migrations/20261209_mat1_pecahan_campuran_diperluas.sql
 mysql -u root -p mindora_db < database/migrations/20261210_mat2_bahan_bacaan_premis.sql
 mysql -u root -p mindora_db < database/migrations/20261211_latihan_pecahan_bilangan_bulat.sql
+mysql -u root -p mindora_db < database/migrations/20261216_cara_berpikir_matematika.sql
+mysql -u root -p mindora_db < database/migrations/20261217_membiasakan_simbol_matematika.sql
 ```
 
-Ketiganya idempoten, jadi aman dijalankan lebih dari sekali.
+Semuanya idempoten, jadi aman dijalankan lebih dari sekali.
 
 ## Cara Alternatif: via CLI
 
@@ -109,19 +116,23 @@ Untuk server production, **jangan** impor `seed.sql` atau `dashboard-test-fixtur
 1. `schema.sql`
 2. Migrasi **struktur** di `migrations/` (urut, sampai `20261208_material_modules.sql`)
 3. `seed_production.sql` — **versi konten-saja**: levels, materials, exercises, quiz_questions, diagnostic_questions, dan 34 sub-bab (`material_modules`) termasuk konten terbaru mat-1 & mat-2. **Tidak ada akun demo**, tanpa FK ke `users`, jadi aman di database bersih. User asli mendaftar sendiri lewat aplikasi.
-4. (Opsional) `seed_latihan.sql`
+4. `20261216_cara_berpikir_matematika.sql` — menambah materi pengantar `mat-0` + 7 sub-bab (belum termasuk di `seed_production.sql`)
+5. `20261217_membiasakan_simbol_matematika.sql` — menambah materi pengantar `mat-7` + 8 sub-bab (belum termasuk di `seed_production.sql`)
+6. (Opsional) `seed_latihan.sql`
 
 ```bash
 mysql -u root -p -e "CREATE DATABASE mindora_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
 mysql -u root -p mindora_db < schema.sql
 for f in migrations/2026112*.sql migrations/2026120[4-8]*.sql; do mysql -u root -p mindora_db < "$f"; done
 mysql -u root -p mindora_db < seed_production.sql
+mysql -u root -p mindora_db < migrations/20261216_cara_berpikir_matematika.sql
+mysql -u root -p mindora_db < migrations/20261217_membiasakan_simbol_matematika.sql
 mysql -u root -p mindora_db < seed_latihan.sql
 ```
 
-> Untuk database production yang **sudah berjalan**, jangan jalankan blok di atas. Cukup backup lalu jalankan migrasi konten baru (`20261209` dan `20261210`) seperti pada bagian **Memperbarui Database yang Sudah Ada**.
+> Untuk database production yang **sudah berjalan**, jangan jalankan blok di atas. Cukup backup lalu jalankan migrasi konten baru (`20261209`, `20261210`, `20261216`, dan `20261217`) seperti pada bagian **Memperbarui Database yang Sudah Ada**.
 
-Verifikasi: harus muncul 6 materi + 34 sub-bab + 56 soal (46 latihan + 10 kuis harian) + 10 soal diagnostik, dengan **0 user**.
+Verifikasi: harus muncul 8 materi + 49 sub-bab + 56 soal (46 latihan + 10 kuis harian) + 10 soal diagnostik, dengan **0 user**.
 
 ## Troubleshooting
 

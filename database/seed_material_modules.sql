@@ -111,11 +111,26 @@ Konsekuensinya, persamaan |x| = 3 memiliki dua penyelesaian, yaitu x = 3 dan x =
    'Hitung |-9| + |3|.',
    '|-9| = 9 karena -9 berjarak 9 satuan dari 0, dan |3| = 3. Maka 9 + 3 = 12.',
    6),
-  ('mat-3', 1, 'Variabel & Konstanta', 'Variabel adalah simbol pengganti nilai yang belum diketahui, sedangkan konstanta memiliki nilai tetap.', '', 'Pada bentuk 3x + 5, sebutkan variabel, koefisien, dan konstanta.', 'Variabelnya x, koefisiennya 3, dan konstantanya 5.', 6),
-  ('mat-3', 2, 'Suku dalam Bentuk Aljabar', 'Bentuk aljabar terdiri dari suku-suku yang dipisahkan oleh tanda tambah atau kurang.', '', 'Tentukan banyaknya suku pada 2x² - 5x + 7.', 'Bentuk tersebut memiliki tiga suku, yaitu 2x², -5x, dan 7.', 6),
-  ('mat-3', 3, 'Penjumlahan & Pengurangan Bentuk Aljabar', 'Hanya suku-suku sejenis (sama variabel dan pangkatnya) yang dapat digabungkan.', 'ax + bx = (a + b)x', 'Sederhanakan 3x + 5 - 2x + 7.', 'Suku sejenis: 3x - 2x = x. Konstanta: 5 + 7 = 12. Maka hasilnya x + 12.', 6),
-  ('mat-3', 4, 'Perkalian Bentuk Aljabar', 'Perkalian suku dengan bentuk aljabar menggunakan sifat distributif.', 'a(b + c) = ab + ac', 'Tentukan hasil dari 4(x + 3).', '4(x + 3) = 4·x + 4·3 = 4x + 12.', 6),
-  ('mat-3', 5, 'Soal Cerita Bentuk Aljabar', 'Soal cerita diterjemahkan menjadi bentuk aljabar dengan mendefinisikan variabel terlebih dahulu.', '', 'Umur Rian 3 tahun lebih tua dari umur Sinta. Jika umur Sinta dinyatakan sebagai s, tuliskan umur Rian.', 'Umur Rian = s + 3.', 6),
+  ('mat-3', 1, 'Variabel & Konstanta', 'Variabel $x$ mewakili nilai yang belum diketahui; Konstanta $c$ memiliki nilai tetap.
+Konsep: Variabel = "kotak nilai" belum dibuka; Konstan = "nilai tetap" yang never berubah. Alasan: Memungkinkan berdiskusi tentang "sesuatu" tanpa nilai pasti.', '', 'Pada bentuk 3x + 5, sebutkan variabel, koefisien, dan konstanta.', 'Variabelnya x, koefisiennya 3, dan konstantanya 5.', 6),
+  ('mat-3', 2, 'Suku dalam Bentuk Aljabar', 'Suku = setiap bagian yang dipisahkan tanda + atau -.
+Alasan: Seperti menyabung apel dengan apel, tidak bisa menyabungapel dengan jeruk (beda "jenis" variabel/pangkat). Hanya koefisien saja yang bisa dijumlahkan, variabel tetap.', '', 'Tentukan banyaknya suku pada 2x² - 5x + 7.', 'Bentuk tersebut memiliki tiga suku, yaitu 2x², -5x, dan 7.', 6),
+  ('mat-3', 3, 'Penjumlahan & Pengurangan Bentuk Aljabar', 'Hanya suku sejenis yang bisa digabung; konstanta dipisah dengan variabel.
+Alasan: Seperti bilang "3 apel + 5 jeruk = 8 apel" — tidak logis, karena "jenis" berbeda. Variabel dan konstanta memiliki "jenis" berbeda. Hanya bisa digabungkan secara terpisah: suku x ditambah suku x, konstanta ditambah konstanta.', 'ax + bx = (a + b)x', 'Sederhanakan 3x + 5 - 2x + 7.', 'Suku sejenis: 3x - 2x = x. Konstanta: 5 + 7 = 12. Maka hasilnya x + 12.', 6),
+  ('mat-3', 4, 'Perkalian Bentuk Aljabar', 'Sifat Distributif = "memperbanyak ke seluruh bagian".
+Alasan: Seperti membagi kue kepada 3 teman — masing-masing mendapat bagiannya (distribusi). Jika tidak dibagi, satu orang dapat semua dan sisanya habis. Alasan ada sifat distributif agar perkalian bisa menjangkau setiap bagian dalam tanda kurung.', 'a(b + c) = ab + ac', 'Tentukan hasil dari 4(x + 3).', '4(x + 3) = 4·x + 4·3 = 4x + 12.', 6),
+  ('mat-3', 5, 'Soal Cerita Bentuk Aljabar', 'Diterjemahkan ke aljabar untuk "mengompres" situasi nyata menjadi matematika.
+Alasan: Masalah nyata memiliki banyak informasi. Aljabar mengisolasi variabel yang dicari dari banyak detail lain. Tanpa aljabar, informasi sulit diorganisir menjadi satu persamaan. Aljabar adalah "terjemahan" dari situasi nyata ke matematika.', '', 'Umur Rian 3 tahun lebih tua dari umur Sinta. Jika umur Sinta dinyatakan sebagai s, tuliskan umur Rian.', 'Umur Rian = s + 3.', 6),
+
+  ('mat-3', 6, 'Ringkasan & Latihan',
+   'Ringkasan semua konsep variabel & bentuk aljabar yang telah dipelajari modul 1-5.
+   Semua rumus di atas dapat di-combine (digabungkan) menggunakan operasi dasar aljabar (penjumlahan, pengurangan, perkalian).
+   Latihan campuran: sederhanakan berbagai bentuk aljabar yang melibatkan variabel, konstanta, suku, dan perkalian.
+   Latihan soal cerita variabel: "Umur Andi 5 tahun lebih tua dari Budi. Jika usia Budi = $b$, tuliskan usia Andi = $b + 5$." Dengan jawaban: $b + 5$.',
+   '',
+   'Umur Andi 5 tahun lebih tua dari Budi. Jika usia Budi = $b$, tuliskan usia Andi = $b + 5$.',
+   'Umur Andi = $b + 5$',
+   6),
   ('mat-4', 1, 'Pengertian Persamaan Linear', 'Persamaan linear satu variabel memiliki pangkat tertinggi satu dan memuat tanda sama dengan.', 'ax + b = 0, dengan a ≠ 0', 'Manakah yang termasuk persamaan linear: 2x + 3 = 7 atau x² = 4?', '2x + 3 = 7 karena pangkat variabelnya satu. x² = 0 bukan persamaan linear.', 6),
   ('mat-4', 2, 'Persamaan Setara', 'Persamaan setara memiliki himpunan penyelesaian yang sama dan diperoleh dengan menambah atau mengurangi kedua ruas dengan bilangan yang sama.', 'jika a = b, maka a + c = b + c', 'Tentukan persamaan setara dengan x - 4 = 10.', 'Kedua ruas ditambah 4, maka x - 4 + 4 = 10 + 4 sehingga x = 14.', 6),
   ('mat-4', 3, 'Menyelesaikan Persamaan Linear', 'Pindahkan suku bervariabel ke satu ruas dan konstanta ke ruas lainnya, lalu bagi dengan koefisien variabel.', 'ax + b = c → x = (c - b)/a', 'Selesaikan 3x + 5 = 20.', '3x = 20 - 5 = 15, maka x = 15/3 = 5.', 7),
